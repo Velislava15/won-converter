@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f2">
+  <title>Won Converter</title>
+  <style>
+    :root { --page:#f3f5f2; --card:#fff; --ink:#18211c; --muted:#6e7771; --line:#e7ebe7; --soft:#f4f7f4; --accent:#174d38; --accent-soft:#e5f0e9; --warning:#9b5b10; --shadow:0 18px 50px rgba(22,45,32,.10); }
+    [data-theme="dark"] { --page:#151918; --card:#202624; --ink:#f1f5f1; --muted:#aab4ae; --line:#343d38; --soft:#29312d; --accent:#7bd3a1; --accent-soft:#263f32; --warning:#efba70; --shadow:0 18px 50px rgba(0,0,0,.28); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:var(--page); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; display:grid; place-items:center; padding:20px; transition:background .25s,color .25s; }
+    button,input { font:inherit; } button { color:inherit; } button:not(:disabled) { cursor:pointer; }
+    .widget { width:clamp(360px, 28vw, 440px); min-width:320px; max-width:calc(100vw - 32px); resize:horizontal; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:24px; box-shadow:var(--shadow); padding:18px; transition:background .25s,border .25s; }
+    .topline,.brand,.controls,.rate-head,.rate-line,.currency-main,.currency-row,.quick { display:flex; align-items:center; }
+    .topline { justify-content:space-between; gap:10px; margin-bottom:15px; }
+    .brand { gap:9px; min-width:0; } .logo { width:30px; height:30px; display:grid; place-items:center; background:var(--accent); color:white; border-radius:10px; font-weight:700; font-size:13px; }
+    h1 { margin:0; font-size:16px; letter-spacing:-.02em; font-weight:720; } .connection { color:var(--muted); font-size:11px; display:flex; gap:5px; align-items:center; margin-top:2px; } .dot { width:6px; height:6px; border-radius:50%; background:#46a76b; } .dot.warn { background:#df9a38; }
+    .controls { gap:5px; } .icon-btn { width:31px; height:31px; border:1px solid var(--line); border-radius:9px; background:transparent; font-size:15px; display:grid; place-items:center; } .icon-btn:hover { background:var(--soft); } .icon-btn.spin svg { animation:spin .7s linear infinite; } @keyframes spin { to {transform:rotate(360deg)} }
+    .base-card { padding:15px; border-radius:16px; background:var(--accent); color:#fff; margin-bottom:8px; } .currency-main { justify-content:space-between; margin-bottom:8px; } .currency-id { display:flex; align-items:center; gap:8px; min-width:0; } .flag { font-size:18px; line-height:1; } .code { font-size:13px; font-weight:750; letter-spacing:.03em; } .currency-name { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .base-card .currency-name { color:rgba(255,255,255,.66); }
+    .amount-input { width:100%; padding:0; border:0; outline:0; background:transparent; color:inherit; font-size:32px; line-height:1.08; letter-spacing:-.055em; font-weight:730; text-align:right; min-width:0; } .amount-input::placeholder { color:rgba(255,255,255,.5); }
+    .conversion-list { border:1px solid var(--line); border-radius:16px; overflow:hidden; } .currency-row { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; padding:11px 12px; gap:8px; text-align:left; min-height:58px; } .currency-row:last-child { border-bottom:0; } .currency-row:hover,.currency-row.active { background:var(--soft); } .currency-row .currency-id { flex:1; } .row-value { text-align:right; white-space:nowrap; font-size:18px; font-weight:690; letter-spacing:-.035em; } button.row-value { border:0; padding:0; background:transparent; } .row-value input { width:155px; max-width:40vw; background:transparent; border:0; border-bottom:1px solid var(--accent); border-radius:0; outline:0; color:var(--ink); padding:2px 0; text-align:right; font-weight:700; font-size:18px; }
+    .quick { gap:5px; overflow:auto; padding:12px 1px 2px; scrollbar-width:none; } .quick::-webkit-scrollbar { display:none; } .quick button { flex:0 0 auto; padding:7px 9px; font-size:11px; font-weight:650; border:1px solid var(--line); background:var(--card); border-radius:8px; } .quick button:hover { background:var(--soft); }
+    .meta { padding:13px 1px 2px; } .updated { color:var(--muted); font-size:11px; line-height:1.45; } .warning { color:var(--warning); margin-top:4px; font-size:11px; line-height:1.35; } .source { margin-top:3px; color:var(--muted); font-size:10px; } .source a { color:inherit; }
+    .settings { margin-top:11px; padding-top:12px; border-top:1px solid var(--line); } .rate-head { justify-content:space-between; gap:10px; } .rate-head h2 { font-size:12px; margin:0; } .switch { position:relative; display:inline-flex; align-items:center; gap:7px; color:var(--muted); font-size:11px; white-space:nowrap; } .switch input { appearance:none; width:32px; height:18px; border-radius:10px; background:#b9c3bc; margin:0; transition:.2s; } .switch input:checked { background:var(--accent); } .switch input::after { content:""; display:block; width:14px; height:14px; margin:2px; border-radius:50%; background:#fff; transition:.2s; } .switch input:checked::after { transform:translateX(14px); }
+    .rates { margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:5px 12px; } .rate-line { justify-content:space-between; gap:8px; min-width:0; color:var(--muted); font-size:10px; } .rate-line b { color:var(--ink); font-weight:650; white-space:nowrap; } .manual-rate { width:78px; background:var(--soft); border:1px solid var(--line); border-radius:6px; padding:4px 5px; color:var(--ink); text-align:right; font-size:11px; outline-color:var(--accent); } .manual-rate:disabled { display:none; } .shot-option { margin-top:9px; color:var(--muted); font-size:10px; display:flex; align-items:center; justify-content:space-between; } .shot-option select { background:var(--soft); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:4px 6px; font-size:10px; }
+    .toast { position:fixed; bottom:20px; left:50%; transform:translate(-50%,12px); opacity:0; pointer-events:none; background:var(--ink); color:var(--card); padding:8px 11px; border-radius:9px; font-size:12px; transition:.2s; } .toast.show { opacity:1; transform:translate(-50%,0); }
+    body.screenshot { padding:0; background:transparent; } body.screenshot .widget { resize:none; box-shadow:none; width:400px; max-width:100vw; border-radius:18px; padding:18px; } body.screenshot .controls,.screenshot .quick,.screenshot .settings,.screenshot .connection,.screenshot .source,.screenshot .warning,.screenshot .toast { display:none; } body.screenshot .topline { margin-bottom:13px; } body.screenshot .base-card { margin-bottom:7px; } body.screenshot .meta { padding:10px 1px 0; } body.screenshot .currency-row { min-height:52px; padding:9px 11px; } body.screenshot .currency-row:hover { background:transparent; } body.screenshot .currency-row.active { background:transparent; } body.screenshot .row-value input { border:0; pointer-events:none; }
+    body.screenshot[data-shot-bg="transparent"] .widget { box-shadow:none; } body.screenshot[data-shot-bg="dark"] .widget { background:#171c1a; color:#f2f5f2; border-color:#2e3933; } body.screenshot[data-shot-bg="dark"] .currency-row, body.screenshot[data-shot-bg="dark"] .conversion-list { border-color:#2e3933; } body.screenshot[data-shot-bg="dark"] .currency-row { color:#f2f5f2; } body.screenshot[data-shot-bg="dark"] .currency-name, body.screenshot[data-shot-bg="dark"] .updated { color:#aab4ae; }
+    .shot-panel { display:none; }
+    @media (max-width:480px) { body { padding:10px; place-items:start center; } .widget { width:100%; min-width:0; resize:none; border-radius:20px; } .rates { grid-template-columns:1fr; gap:5px; } }
+  </style>
+</head>
+<body>
+  <main class="widget" aria-label="Конвертер валют Won Converter">
+    <header class="topline">
+      <div class="brand"><div class="logo">₩</div><div><h1>Won Converter</h1><div class="connection"><span class="dot" id="statusDot"></span><span id="statusText">Загрузка курсов…</span></div></div></div>
+      <div class="controls"><button class="icon-btn" id="refresh" title="Обновить курсы" aria-label="Обновить курсы"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M3 4v6h6M21 20v-6h-6"/></svg></button><button class="icon-btn" id="theme" title="Сменить тему" aria-label="Сменить тему">◐</button><button class="icon-btn" id="screenshot" title="Screenshot Mode" aria-label="Режим скриншота">▣</button></div>
+    </header>
+    <section class="base-card" aria-label="Сумма в корейских вонах"><div class="currency-main"><div class="currency-id"><span class="flag">🇰🇷</span><div><div class="code">KRW</div><div class="currency-name">Korean Won · базовая валюта</div></div></div></div><input class="amount-input" id="baseAmount" inputmode="decimal" autocomplete="off" aria-label="Сумма в KRW" value="10000"></section>
+    <section class="conversion-list" id="currencyList" aria-label="Результаты конвертации"></section>
+    <nav class="quick" id="quick" aria-label="Быстрый выбор суммы"><button data-value="1000">1 000 ₩</button><button data-value="5000">5 000 ₩</button><button data-value="10000">10 000 ₩</button><button data-value="50000">50 000 ₩</button><button data-value="100000">100 000 ₩</button><button data-value="500000">500 000 ₩</button></nav>
+    <div class="meta"><div class="updated" id="updated">Последнее успешное обновление: —</div><div class="warning" id="warning" hidden></div><div class="source">Источник: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">ExchangeRate-API (open.er-api.com)</a></div></div>
+    <section class="settings"><div class="rate-head"><h2>Курс: 1 KRW =</h2><label class="switch"><span id="modeLabel">Авто</span><input type="checkbox" id="manualMode" aria-label="Включить ручные курсы"><span>Ручной</span></label></div><div class="rates" id="rates"></div><label class="shot-option">Фон Screenshot Mode <select id="shotBg" aria-label="Фон карточки для скриншота"><option value="light">Светлая карточка</option><option value="dark">Тёмная карточка</option><option value="transparent">Прозрачный фон</option></select></label></section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+  (() => {
+    'use strict';
+    const API = 'https://open.er-api.com/v6/latest/KRW';
+    const STORE = 'won-converter-v1';
+    const currencies = [
+      { code:'KZT', flag:'🇰🇿', name:'Kazakhstani Tenge', symbol:'₸' },
+      { code:'RUB', flag:'🇷🇺', name:'Russian Ruble', symbol:'₽' },
+      { code:'USD', flag:'🇺🇸', name:'US Dollar', symbol:'$' },
+      { code:'BYN', flag:'🇧🇾', name:'Belarusian Ruble', symbol:'Br' },
+      { code:'UAH', flag:'🇺🇦', name:'Ukrainian Hryvnia', symbol:'₴' }
+    ];
+    const $ = id => document.getElementById(id);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) {}
+    const state = { amount: Number(saved.amount) || 10000, active: saved.active || 'KRW', manual: !!saved.manual, autoRates: saved.autoRates || {}, manualRates: saved.manualRates || {}, updatedAt: saved.updatedAt || null, theme: saved.theme || 'light', shotBg: saved.shotBg || 'light' };
+    const base = $('baseAmount'), list = $('currencyList'), ratesEl = $('rates'), warning = $('warning'), updated = $('updated'), refresh = $('refresh'), toast = $('toast');
+    document.documentElement.dataset.theme = state.theme;
+    $('manualMode').checked = state.manual; $('shotBg').value = state.shotBg;
+    const save = () => localStorage.setItem(STORE, JSON.stringify(state));
+    const decimal = value => Number(String(value).replace(/\s/g,'').replace(',', '.').replace(/[^0-9.-]/g,''));
+    const formatInput = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(n || 0);
+    const formatMoney = (n, code) => new Intl.NumberFormat('en-US', { minimumFractionDigits: code === 'USD' ? 2 : 0, maximumFractionDigits: code === 'USD' ? 2 : 2 }).format(n || 0);
+    const currentRates = () => state.manual ? state.manualRates : state.autoRates;
+    const displayTime = value => { if (!value) return '—'; return new Intl.DateTimeFormat('ru-RU', { dateStyle:'medium', timeStyle:'short' }).format(new Date(value)); };
+    function showToast(text) { toast.textContent = text; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove('show'), 1400); }
+    function renderRows() {
+      const rates = currentRates();
+      list.innerHTML = currencies.map(c => {
+        const value = state.amount * (Number(rates[c.code]) || 0);
+        const active = state.active === c.code;
+        return `<div class="currency-row ${active ? 'active' : ''}" data-code="${c.code}" role="button" tabindex="0" aria-label="${c.name}; выбрать для обратного расчёта"><div class="currency-id"><span class="flag">${c.flag}</span><div><div class="code">${c.code}</div><div class="currency-name">${c.name}</div></div></div>${active ? `<div class="row-value"><input data-amount="${c.code}" inputmode="decimal" value="${formatInput(value)}" aria-label="Сумма в ${c.code}"></div>` : `<button class="row-value" data-copy="${c.code}" title="Нажмите, чтобы скопировать">${formatMoney(value,c.code)} ${c.symbol}</button>`}</div>`;
+      }).join('');
+    }
+    function renderRates() {
+      const rates = currentRates();
+      ratesEl.innerHTML = currencies.map(c => `<label class="rate-line"><span>${c.code}</span>${state.manual ? `<input class="manual-rate" data-rate="${c.code}" inputmode="decimal" value="${Number(rates[c.code] || 0).toFixed(6)}">` : `<b>${Number(rates[c.code] || 0).toFixed(6)}</b>`}</label>`).join('');
+      $('modeLabel').textContent = state.manual ? 'Авто' : 'Авто';
+    }
+    function renderMeta() {
+      updated.textContent = `Последнее успешное обновление: ${displayTime(state.updatedAt)}`;
+      const noRates = !Object.keys(currentRates()).length;
+      warning.hidden = !(state.offline || noRates);
+      warning.textContent = noRates ? 'Курсы ещё не получены. Подключитесь к интернету и обновите страницу.' : 'Не удалось обновить курсы — используются последние сохранённые значения.';
+    }
+    function render() { base.value = formatInput(state.amount); renderRows(); renderRates(); renderMeta(); save(); }
+    function setActive(code) { state.active = code; renderRows(); if (code !== 'KRW') { const field = list.querySelector(`[data-amount="${code}"]`); field?.focus(); field?.select(); } }
+    function setFromInput(code, raw) { const input = decimal(raw); if (!Number.isFinite(input) || input < 0) return; const rate = code === 'KRW' ? 1 : Number(currentRates()[code]); if (!rate) return; state.amount = input / rate; state.active = code; render(); }
+    async function copyValue(code) { const rate = Number(currentRates()[code]); const currency = currencies.find(c => c.code === code); const text = `${formatMoney(state.amount * rate, code)} ${currency.symbol}`; try { await navigator.clipboard.writeText(text); showToast('Сумма скопирована'); } catch (_) { showToast(text); } }
+    async function loadRates() {
+      if (state.manual) { showToast('Выключите ручной режим для обновления'); return; }
+      refresh.classList.add('spin'); $('statusText').textContent = 'Обновление…';
+      try {
+        const response = await fetch(API, { cache:'no-store' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const received = Object.fromEntries(currencies.map(c => [c.code, Number(data.rates?.[c.code])]).filter(([,v]) => Number.isFinite(v) && v > 0));
+        if (Object.keys(received).length !== currencies.length || data.result !== 'success') throw new Error('Неполный ответ API');
+        state.autoRates = received; if (!Object.keys(state.manualRates).length) state.manualRates = {...received};
+        state.updatedAt = data.time_last_update_utc || new Date().toISOString(); state.offline = false;
+        $('statusText').textContent = 'Курсы подключены'; $('statusDot').classList.remove('warn'); showToast('Курсы обновлены');
+      } catch (error) {
+        state.offline = true; $('statusText').textContent = Object.keys(state.autoRates).length ? 'Сохранённые курсы' : 'Нет подключения'; $('statusDot').classList.add('warn'); showToast('Не удалось обновить курсы');
+      } finally { refresh.classList.remove('spin'); render(); }
+    }
+    base.addEventListener('input', e => setFromInput('KRW', e.target.value));
+    base.addEventListener('focus', () => { state.active='KRW'; renderRows(); save(); });
+    list.addEventListener('click', e => { const copy = e.target.closest('[data-copy]'); if (copy) return copyValue(copy.dataset.copy); const row = e.target.closest('.currency-row'); if (row) setActive(row.dataset.code); });
+    list.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('currency-row')) { e.preventDefault(); setActive(e.target.dataset.code); } });
+    list.addEventListener('input', e => { if (e.target.dataset.amount) setFromInput(e.target.dataset.amount, e.target.value); });
+    $('quick').addEventListener('click', e => { if (e.target.dataset.value) { state.amount = Number(e.target.dataset.value); state.active='KRW'; render(); } });
+    ratesEl.addEventListener('input', e => { if (!e.target.dataset.rate) return; const rate = decimal(e.target.value); if (Number.isFinite(rate) && rate > 0) { state.manualRates[e.target.dataset.rate] = rate; state.manual = true; $('manualMode').checked = true; render(); } });
+    $('manualMode').addEventListener('change', e => { state.manual = e.target.checked; if (state.manual && !Object.keys(state.manualRates).length) state.manualRates = {...state.autoRates}; render(); });
+    refresh.addEventListener('click', loadRates);
+    $('theme').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = state.theme; save(); });
+    function screenshot(on) { document.body.classList.toggle('screenshot', on); if (on) document.body.dataset.shotBg = state.shotBg; else delete document.body.dataset.shotBg; }
+    $('screenshot').addEventListener('click', () => screenshot(true));
+    $('shotBg').addEventListener('change', e => { state.shotBg = e.target.value; document.body.dataset.shotBg = state.shotBg; save(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('screenshot')) screenshot(false); });
+    render(); loadRates();
+  })();
+  </script>
+</body>
+</html>
