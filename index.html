@@ -16,9 +16,9 @@
     .topline { justify-content:space-between; gap:10px; margin-bottom:15px; }
     .brand { gap:9px; min-width:0; } .logo { width:30px; height:30px; display:grid; place-items:center; background:var(--accent); color:white; border-radius:10px; font-weight:700; font-size:13px; }
     h1 { margin:0; font-size:16px; letter-spacing:-.02em; font-weight:720; } .connection { color:var(--muted); font-size:11px; display:flex; gap:5px; align-items:center; margin-top:2px; } .dot { width:6px; height:6px; border-radius:50%; background:#46a76b; } .dot.warn { background:#df9a38; }
-    .controls { gap:5px; } .icon-btn { width:31px; height:31px; border:1px solid var(--line); border-radius:9px; background:transparent; font-size:15px; display:grid; place-items:center; } .icon-btn:hover { background:var(--soft); } .screenshot-btn,.save-btn { height:31px; padding:0 9px; border:1px solid var(--line); border-radius:9px; color:var(--ink); font-size:11px; font-weight:700; } .screenshot-btn { background:var(--soft); } .save-btn { background:var(--accent); color:#fff; border-color:var(--accent); } .screenshot-btn:hover { background:var(--accent-soft); } .save-btn:hover { filter:brightness(.92); } .icon-btn.spin svg { animation:spin .7s linear infinite; } @keyframes spin { to {transform:rotate(360deg)} }
+    .controls { gap:5px; } .icon-btn { width:31px; height:31px; border:1px solid var(--line); border-radius:9px; background:transparent; font-size:15px; display:grid; place-items:center; } .icon-btn:hover { background:var(--soft); } .save-btn { height:31px; padding:0 9px; border:1px solid var(--accent); border-radius:9px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; } .save-btn:hover { filter:brightness(.92); } .icon-btn.spin svg { animation:spin .7s linear infinite; } @keyframes spin { to {transform:rotate(360deg)} }
     .base-card { padding:15px; border-radius:16px; background:var(--accent); color:#fff; margin-bottom:8px; } .currency-main { justify-content:space-between; margin-bottom:8px; } .currency-id { display:flex; align-items:center; gap:8px; min-width:0; } .flag { font-size:18px; line-height:1; } .code { font-size:13px; font-weight:750; letter-spacing:.03em; } .currency-name { font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .base-card .currency-name { color:rgba(255,255,255,.66); }
-    .amount-input { width:100%; padding:0; border:0; outline:0; background:transparent; color:inherit; font-size:32px; line-height:1.08; letter-spacing:-.055em; font-weight:730; text-align:right; min-width:0; } .amount-input::placeholder { color:rgba(255,255,255,.5); }
+    .amount-input,.export-base-amount { width:100%; padding:0; border:0; outline:0; background:transparent; color:inherit; font-size:32px; line-height:1.08; letter-spacing:-.055em; font-weight:730; text-align:right; min-width:0; } .amount-input::placeholder { color:rgba(255,255,255,.5); }
     .conversion-list { border:1px solid var(--line); border-radius:16px; overflow:hidden; } .currency-row { width:100%; border:0; border-bottom:1px solid var(--line); background:transparent; padding:11px 12px; gap:8px; text-align:left; min-height:58px; } .currency-row:last-child { border-bottom:0; } .currency-row:hover,.currency-row.active { background:var(--soft); } .currency-row .currency-id { flex:1; } .row-value { text-align:right; white-space:nowrap; font-size:18px; font-weight:690; letter-spacing:-.035em; } button.row-value { border:0; padding:0; background:transparent; } .row-value input { width:155px; max-width:40vw; background:transparent; border:0; border-bottom:1px solid var(--accent); border-radius:0; outline:0; color:var(--ink); padding:2px 0; text-align:right; font-weight:700; font-size:18px; }
     .quick { gap:5px; overflow:auto; padding:12px 1px 2px; scrollbar-width:none; } .quick::-webkit-scrollbar { display:none; } .quick button { flex:0 0 auto; padding:7px 9px; font-size:11px; font-weight:650; border:1px solid var(--line); background:var(--card); border-radius:8px; } .quick button:hover { background:var(--soft); }
     .meta { padding:13px 1px 2px; } .updated { color:var(--muted); font-size:11px; line-height:1.45; } .warning { color:var(--warning); margin-top:4px; font-size:11px; line-height:1.35; } .source { margin-top:3px; color:var(--muted); font-size:10px; } .source a { color:inherit; }
@@ -35,13 +35,13 @@
   <main class="widget" aria-label="Конвертер валют Won Converter">
     <header class="topline">
       <div class="brand"><div class="logo">₩</div><div><h1>Won Converter</h1><div class="connection"><span class="dot" id="statusDot"></span><span id="statusText">Загрузка курсов…</span></div></div></div>
-      <div class="controls"><button class="icon-btn" id="refresh" title="Обновить курсы" aria-label="Обновить курсы"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M3 4v6h6M21 20v-6h-6"/></svg></button><button class="icon-btn" id="theme" title="Сменить тему" aria-label="Сменить тему">◐</button><button class="screenshot-btn" id="screenshot" aria-label="Режим скриншота">Screenshot</button><button class="save-btn" id="savePng" aria-label="Сохранить карточку в PNG">Save PNG</button></div>
+      <div class="controls"><button class="icon-btn" id="refresh" title="Обновить курсы" aria-label="Обновить курсы"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8M3 4v6h6M21 20v-6h-6"/></svg></button><button class="icon-btn" id="theme" title="Сменить тему" aria-label="Сменить тему">◐</button><button class="save-btn" id="savePng" aria-label="Сохранить карточку в PNG">Save PNG</button></div>
     </header>
     <section class="base-card" aria-label="Сумма в корейских вонах"><div class="currency-main"><div class="currency-id"><span class="flag">🇰🇷</span><div><div class="code">KRW</div><div class="currency-name">Korean Won · базовая валюта</div></div></div></div><input class="amount-input" id="baseAmount" inputmode="decimal" autocomplete="off" aria-label="Сумма в KRW" value="10000"></section>
     <section class="conversion-list" id="currencyList" aria-label="Результаты конвертации"></section>
     <nav class="quick" id="quick" aria-label="Быстрый выбор суммы"><button data-value="1000">1 000 ₩</button><button data-value="5000">5 000 ₩</button><button data-value="10000">10 000 ₩</button><button data-value="50000">50 000 ₩</button><button data-value="100000">100 000 ₩</button><button data-value="500000">500 000 ₩</button></nav>
     <div class="meta"><div class="updated" id="updated">Последнее успешное обновление: —</div><div class="warning" id="warning" hidden></div><div class="source">Источник: <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">ExchangeRate-API (open.er-api.com)</a></div></div>
-    <section class="settings"><div class="rate-head"><h2>Курс: 1 KRW =</h2><label class="switch"><span id="modeLabel">Авто</span><input type="checkbox" id="manualMode" aria-label="Включить ручные курсы"><span>Ручной</span></label></div><div class="rates" id="rates"></div><label class="shot-option">Фон Screenshot Mode <select id="shotBg" aria-label="Фон карточки для скриншота"><option value="light">Светлая карточка</option><option value="dark">Тёмная карточка</option><option value="transparent">Прозрачный фон</option></select></label></section>
+    <section class="settings"><div class="rate-head"><h2>Курс: 1 KRW =</h2><label class="switch"><span id="modeLabel">Авто</span><input type="checkbox" id="manualMode" aria-label="Включить ручные курсы"><span>Ручной</span></label></div><div class="rates" id="rates"></div><label class="shot-option">Фон PNG <select id="shotBg" aria-label="Фон карточки для PNG"><option value="light">Светлая карточка</option><option value="dark">Тёмная карточка</option><option value="transparent">Прозрачный фон</option></select></label></section>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -121,7 +121,6 @@
     refresh.addEventListener('click', loadRates);
     $('theme').addEventListener('click', () => { state.theme = state.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = state.theme; save(); });
     function screenshot(on) { document.body.classList.toggle('screenshot', on); if (on) document.body.dataset.shotBg = state.shotBg; else delete document.body.dataset.shotBg; }
-    $('screenshot').addEventListener('click', () => screenshot(true));
     $('savePng').addEventListener('click', async () => {
       if (!window.html2canvas) { showToast('Не удалось загрузить PNG-инструмент'); return; }
       const wasScreenshot = document.body.classList.contains('screenshot');
@@ -130,7 +129,18 @@
       screenshot(true);
       try {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        const canvas = await window.html2canvas(document.querySelector('.widget'), { backgroundColor:null, scale:2, useCORS:true, logging:false });
+        const baseValue = base.value;
+        const canvas = await window.html2canvas(document.querySelector('.widget'), {
+          backgroundColor:null, scale:2, useCORS:true, logging:false,
+          onclone: clonedDocument => {
+            // html2canvas occasionally draws just one input character; export KRW as stable text instead.
+            const clonedInput = clonedDocument.getElementById('baseAmount');
+            const stableValue = clonedDocument.createElement('div');
+            stableValue.className = 'export-base-amount';
+            stableValue.textContent = baseValue;
+            clonedInput.replaceWith(stableValue);
+          }
+        });
         const link = document.createElement('a');
         link.download = `won-converter-${new Date().toISOString().slice(0,10)}.png`;
         link.href = canvas.toDataURL('image/png');
