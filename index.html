@@ -65,18 +65,9 @@
     document.documentElement.dataset.theme = state.theme;
     $('manualMode').checked = state.manual; $('shotBg').value = state.shotBg;
     const save = () => localStorage.setItem(STORE, JSON.stringify(state));
-    // Keep formatted thousands separators (e.g. 100,000) distinct from a decimal comma.
-    const decimal = value => {
-      let raw = String(value).trim().replace(/\s/g, '').replace(/[^0-9,.-]/g, '');
-      const comma = raw.lastIndexOf(',');
-      const dot = raw.lastIndexOf('.');
-      if (comma !== -1 && dot !== -1) {
-        raw = comma > dot ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(/,/g, '');
-      } else if (comma !== -1) {
-        raw = /^-?\d{1,3}(,\d{3})+$/.test(raw) ? raw.replace(/,/g, '') : raw.replace(',', '.');
-      }
-      return Number(raw);
-    };
+    // Inputs are displayed with US-style grouping (e.g. 178,000): commas are always thousands separators.
+    // A dot remains available for fractional values in non-KRW fields and manual rates.
+    const decimal = value => Number(String(value).trim().replace(/\s/g, '').replace(/,/g, '').replace(/[^0-9.-]/g, ''));
     const formatInput = n => new Intl.NumberFormat('en-US', { maximumFractionDigits: 6 }).format(n || 0);
     const formatMoney = (n, code) => new Intl.NumberFormat('en-US', { minimumFractionDigits: code === 'USD' ? 2 : 0, maximumFractionDigits: code === 'USD' ? 2 : 2 }).format(n || 0);
     const currentRates = () => state.manual ? state.manualRates : state.autoRates;
